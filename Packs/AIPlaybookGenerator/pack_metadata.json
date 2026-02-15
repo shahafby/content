@@ -1,0 +1,47 @@
+{
+    "name": "AI Playbook Generator",
+    "description": "Generate XSOAR playbooks from natural language descriptions using LLMs (Claude or GPT). Analysts describe a security workflow in plain English and get a fully valid, ready-to-use playbook.",
+    "support": "community",
+    "currentVersion": "1.0.0",
+    "author": "Cortex XSOAR",
+    "url": "",
+    "email": "",
+    "created": "2026-02-15T00:00:00Z",
+    "categories": [
+        "Utilities"
+    ],
+    "tags": [
+        "AI",
+        "Automation",
+        "Playbook Generation"
+    ],
+    "useCases": [],
+    "keywords": [
+        "ai",
+        "llm",
+        "playbook",
+        "generator",
+        "natural language",
+        "claude",
+        "gpt"
+    ],
+    "dependencies": {
+        "CommonScripts": {
+            "mandatory": true,
+            "display_name": "Common Scripts"
+        }
+    },
+    "marketplaces": [
+        "xsoar",
+        "marketplacev2",
+        "platform"
+    ],
+    "supportedModules": [
+        "X1",
+        "X3",
+        "X5",
+        "ENT_PLUS",
+        "agentix",
+        "xsiam"
+    ]
+}

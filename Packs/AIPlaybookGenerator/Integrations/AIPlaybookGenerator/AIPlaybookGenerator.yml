@@ -1,0 +1,154 @@
+category: Utilities
+provider: Cortex XSOAR
+commonfields:
+  id: AIPlaybookGenerator
+  version: -1
+sectionorder:
+- Connect
+- Collect
+configuration:
+- display: LLM Provider
+  name: llm_provider
+  required: true
+  defaultvalue: anthropic
+  type: 15
+  options:
+  - anthropic
+  - openai
+  section: Connect
+  additionalinfo: Select the LLM provider to use for playbook generation.
+- display: Server URL
+  name: url
+  required: false
+  type: 0
+  section: Connect
+  additionalinfo: 'Base URL for the LLM API. Defaults: Anthropic=https://api.anthropic.com/ OpenAI=https://api.openai.com/'
+- display: ''
+  displaypassword: API Key
+  hiddenusername: true
+  name: apikey
+  required: true
+  type: 9
+  section: Connect
+- display: Model
+  name: model_select
+  required: false
+  type: 15
+  options:
+  - claude-sonnet-4-5-20250929
+  - claude-3-7-sonnet-latest
+  - claude-3-5-haiku-latest
+  - gpt-4o
+  - gpt-4o-mini
+  - o3
+  section: Connect
+  additionalinfo: Select the LLM model. Must match the selected provider.
+- display: Model (Optional - overrides selection)
+  name: model_freetext
+  required: false
+  type: 0
+  section: Connect
+  additionalinfo: Free-text model name. Overrides the dropdown selection above.
+- display: Max Tokens
+  name: max_tokens
+  required: false
+  defaultvalue: '4096'
+  type: 0
+  section: Collect
+  additionalinfo: Maximum number of tokens for the LLM response. Playbook generation needs more tokens than typical chat (recommended 4096+).
+- display: Temperature
+  name: temperature
+  required: false
+  type: 0
+  section: Collect
+  advanced: true
+  additionalinfo: Controls randomness (0-1). Lower values produce more deterministic output. Recommended 0.2 for playbook generation.
+- display: Trust any certificate (not secure)
+  name: insecure
+  required: false
+  type: 8
+  section: Connect
+- display: Use system proxy settings
+  name: proxy
+  required: false
+  type: 8
+  section: Connect
+description: Generate XSOAR playbooks from natural language descriptions using LLMs (Claude or GPT). Describe a security workflow in plain English and get a ready-to-use playbook.
+display: AI Playbook Generator
+name: AIPlaybookGenerator
+script:
+  commands:
+  - name: ai-generate-playbook
+    description: Generate an XSOAR playbook from a natural language description of a security workflow.
+    arguments:
+    - name: description
+      description: Natural language description of the security workflow to automate. Be specific about the steps, integrations, and logic you want.
+      required: true
+    - name: playbook_name
+      description: Name for the generated playbook. If not provided, the LLM will generate one.
+      required: false
+    - name: available_commands
+      description: 'Additional integration commands available in your instance, formatted as: "BrandName|||command-name: description". One per line.'
+      required: false
+    - name: save_to_xsoar
+      description: Whether to save the generated playbook directly to XSOAR via the API.
+      required: false
+      auto: PREDEFINED
+      predefined:
+      - 'true'
+      - 'false'
+      defaultValue: 'false'
+    - name: max_refinement_attempts
+      description: Maximum number of attempts to refine the playbook if validation issues are found.
+      required: false
+      defaultValue: '2'
+    outputs:
+    - contextPath: AIPlaybookGenerator.Playbook.name
+      description: The name of the generated playbook.
+      type: String
+    - contextPath: AIPlaybookGenerator.Playbook.status
+      description: Validation status of the generated playbook (Valid or Has warnings).
+      type: String
+    - contextPath: AIPlaybookGenerator.Playbook.task_count
+      description: Number of tasks in the generated playbook.
+      type: Number
+    - contextPath: AIPlaybookGenerator.Playbook.input_count
+      description: Number of input parameters in the generated playbook.
+      type: Number
+    - contextPath: AIPlaybookGenerator.Playbook.output_count
+      description: Number of output parameters in the generated playbook.
+      type: Number
+    - contextPath: AIPlaybookGenerator.Playbook.issues
+      description: List of validation issues found, if any.
+      type: Unknown
+    - contextPath: AIPlaybookGenerator.Playbook.json
+      description: The complete generated playbook as a JSON string.
+      type: String
+  - name: ai-validate-playbook
+    description: Validate an XSOAR playbook JSON structure without calling the LLM.
+    arguments:
+    - name: playbook_json
+      description: The playbook JSON string to validate.
+      required: true
+    outputs:
+    - contextPath: AIPlaybookGenerator.Validation.valid
+      description: Whether the playbook JSON is structurally valid.
+      type: Boolean
+    - contextPath: AIPlaybookGenerator.Validation.issues
+      description: List of validation issues found.
+      type: Unknown
+  - name: ai-list-common-commands
+    description: List commonly available XSOAR commands that can be referenced in generated playbooks.
+    arguments: []
+    outputs:
+    - contextPath: AIPlaybookGenerator.AvailableCommands
+      description: List of available common commands with brand, name, and description.
+      type: Unknown
+  dockerimage: demisto/python3:3.12.8.3296088
+  runonce: false
+  script: ''
+  subtype: python3
+  type: python
+fromversion: 6.5.0
+tests:
+- No tests (auto formatted)
